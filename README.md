@@ -1,36 +1,59 @@
-# Project Silicium UEFI for ARM64-Based Devices
+# uefi-piano
 
-<!-- ![Banner](https://github.com/Project-Silicium/Mu-Silicium/blob/main/Resources/Pictures/Banner.png) -->
+UEFI firmware repository for the **Xiaomi Pad 8 Pro** (codename `piano`), built on top of the
+[Project-Silicium/Mu-Silicium](https://github.com/Project-Silicium/Mu-Silicium) baseline.
 
-## Description
+## Target hardware
 
-This Project focuses on Making ARM-Based Devices Boot Operating Systems like Windows or Linux using Custom UEFI Firmware.
+| Item | Value |
+| --- | --- |
+| Device | Xiaomi Pad 8 Pro (`piano`) |
+| SoC | Qualcomm SM8750 (Snapdragon 8 Elite), `Silicon/Qualcomm/PakalaPkg` |
+| Memory / Storage | 12 GB RAM + 256 GB UFS |
 
-## Resources
+## Upstream baseline
 
-- [Status](Status.md)
-- [Building](Building.md)
-- [Guides](https://github.com/Project-Silicium/Guides/blob/main/README.md)
-- [Discord Server](https://discord.gg/Dx2QgMx7Sv)
+- Remote: `upstream` → `https://github.com/Project-Silicium/Mu-Silicium.git` (no `origin` remote; the local
+  `main` branch does not track any remote branch, to avoid accidental pushes upstream).
+- Baseline commit: `afbb34fc538b63ded6b767e644f800c55313e854` (upstream `main` at clone time).
 
-## Frequently asked Questions
+## Repository status
 
-### **Is my Device Supported in this Project?**
-- To Check if your Device is Supported, Take a Look at the Status Page Referenced in the Section Above.
+- `Silicon/Qualcomm/PakalaPkg` (SM8750 SoC package) is present in the upstream tree.
+- `Platforms/Xiaomi/pianoPkg/` is currently a placeholder (`.gitkeep`); the real platform package
+  (`piano.dsc` / `piano.fdf` / `piano.dec`, drivers, libraries) is yet to be added.
+- Submodules initialized with `--depth 1` at the commits recorded by the baseline:
 
-### **What do I do if my Device isn't Supported in this Project?**
-- We made some Guides that Explain How to Port your Device that are Referenced in the Section Above.
+  | Submodule | URL | Commit |
+  | --- | --- | --- |
+  | `Common/Mu` | microsoft/mu_plus | `e9bae897ea93e43cec6cc8a98d490b4b48adce48` |
+  | `Common/Mu_OEM_Sample` | microsoft/mu_oem_sample | `9b94609629aa407ee35dd94149529e6b75818677` |
+  | `Mu_Basecore` | microsoft/mu_basecore | `e6a6ed8c952a8562f220365c5a45259b2b105657` |
+  | `Silicium-ACPI` | Project-Silicium/Silicium-ACPI | `5c65aab91a82952b5556adc38733096f120ac35e` |
+  | `Silicon/Silicium/OpensslPkg/Library/OpensslLib/openssl` | openssl/openssl | `67b5686b4419b4cb8caa502711c41815f5279751` |
+  | `Binaries` | Project-Silicium/Device-Binaries | `8a0af9f69b01d126f016753f8909bf2d5b4ed3b0` |
 
-## Credits
+### `Binaries` submodule
 
-[Microsoft](https://github.com/microsoft/) for their [Project Mu](https://microsoft.github.io/mu/) which Powers this Project. <br>
-[WOA-Project](https://github.com/WOA-Project/) for their [mu_andromeda_platforms](https://github.com/WOA-Project/mu_andromeda_platforms/) which is used as Base for this Project. <br>
-[Project Aloha](https://github.com/Project-Aloha/) for their [mu_aloha_platforms](https://github.com/Project-Aloha/mu_aloha_platforms/) which is used as Reference for some SoCs. <br>
-[Open Surface RT](https://openrt.gitbook.io/open-surfacert/) for their Help on Tegra Related Stuff.
+`Binaries` was initialized successfully (shallow clone, ~600 MB on disk). However, the pinned
+upstream commit does **not** contain a `piano/` device directory. The Qualcomm DXE binaries required
+by `piano` (device-specific drivers/firmware blobs) must be prepared separately, either dumped from a
+real device or taken from the reference repository `refs/tablets/piano-uefi` (`uefi/Binaries/piano`),
+before `Binaries` can be used for an actual build.
 
-[sonic011gamer](https://github.com/sonic011gamer/) and [halal-beef](https://github.com/halal-beef/) for their Amazing Work on Exynos Related Stuff.
+## Roadmap
 
-## License
+- **`Platforms/Xiaomi/pianoPkg`** — platform package for `piano`: DSC/FDF/DEC, board-specific
+  libraries and drivers (display, touch, storage, USB, etc.), ACPI/SMBIOS descriptions.
+- **UniXNU integration** — integrate the UniXNU project's `UniXNUPkg` and `DarwinBoot` with `pianoPkg`
+  so the firmware can boot Darwin/macOS on this tablet.
 
-All code except drivers in `GPLDrivers` & `GPLApplications` & `GPLLibrary` directories are licensed under BSD-2-Clause. <br />
-GPL Drivers are licensed under `GPLv2` or later license.
+## Building
+
+See [Building.md](Building.md) and [Status.md](Status.md) from upstream. The repository was cloned
+in full; only the submodules above were fetched shallowly.
+
+## Credits & license
+
+Upstream credits (Microsoft Project Mu, WOA-Project, Project Aloha, etc.) and the original
+BSD-2-Clause / GPLv2 licensing terms from Mu-Silicium apply; see [LICENSE](LICENSE).

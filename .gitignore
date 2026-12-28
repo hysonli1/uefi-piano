@@ -1,6 +1,6 @@
 __pycache__
 .vscode
-Build
+Build/
 Conf
 
 bootpayload.bin
@@ -9,3 +9,5 @@ BootShim.elf
 
 Mu-*.*
 *:Zone.Identifier
+.DS_Store
+.dsh-meow/
