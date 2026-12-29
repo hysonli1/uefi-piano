@@ -35,7 +35,9 @@
   # into Binaries/piano/ (see README.md "QCOM_DXE extraction"). FALSE builds a generic
   # EDK2 firmware without the proprietary DXE blobs, for bring-up.
   #
+!ifndef QCOM_DXE
   DEFINE QCOM_DXE                = FALSE
+!endif
 
   #
   # 0 = SM8750-AB
@@ -90,7 +92,19 @@
   #
   ConfigurationMapLib|pianoPkg/Library/ConfigurationMapLib/ConfigurationMapLib.inf
 
+!ifdef UNIXNU
+  HobLib|MdePkg/Library/DxeHobLib/DxeHobLib.inf
+  FdtLib|MdePkg/Library/BaseFdtLib/BaseFdtLib.inf
+!endif
+
 [Components]
+!ifdef UNIXNU
+  UniXNUPkg/Application/UniXNU/UniXNU.inf
+  UniXNUPkg/Driver/UniXNUDxe/UniXNUDxe.inf
+  UniXNUPkg/Driver/UniXNURamDiskDxe/UniXNURamDiskDxe.inf
+  DarwinBootPkg/Driver/DarwinBoot.inf
+!endif
+
   #
   # ACPI Tables (pending)
   #

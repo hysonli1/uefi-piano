@@ -135,7 +135,7 @@ APRIORI DXE {
   INF Binaries/piano/QcomPkg/Drivers/SPSSDxe/SPSSDxe.inf
 !endif
 !if $(QCOM_DXE) == TRUE
-  INF Binaries/piano/QcomPkg/Drivers/GlinkDxe/GlinkDxe.inf
+  #INF Binaries/piano/QcomPkg/Drivers/GlinkDxe/GlinkDxe.inf
 !endif
 
   INF MdeModulePkg/Universal/WatchdogTimerDxe/WatchdogTimer.inf
@@ -201,7 +201,7 @@ APRIORI DXE {
   INF SiliciumPkg/Drivers/SimpleFbDxe/SimpleFbDxe.inf
 !endif
 
-!if $(USE_CUSTOM_DRIVER) == 1
+!if $(USE_CUSTOM_DISPLAY_DRIVER) == 1
 !if $(QCOM_DXE) == TRUE
   INF Binaries/piano/QcomPkg/Drivers/CPRDxe/CPRDxe.inf
 !endif

@@ -89,9 +89,16 @@ READ_LOCK_STATUS   = TRUE
   # QCOM_DXE == TRUE: raw files extracted from the stock uefi.elf (generated manifest).
   !include Include/RAW.inc
 
-  # Keys
-  INF SiliciumPkg/Drivers/KeypadDeviceDxe/KeypadDeviceDxe.inf
-  INF SiliciumPkg/Drivers/KeypadDxe/KeypadDxe.inf
+  # Keys (ButtonsDxe handles keys under QCOM_DXE=TRUE; add KeypadDeviceLib to enable generic keypad)
+  #INF SiliciumPkg/Drivers/KeypadDeviceDxe/KeypadDeviceDxe.inf
+  #INF SiliciumPkg/Drivers/KeypadDxe/KeypadDxe.inf
+
+!ifdef UNIXNU
+  INF UniXNUPkg/Application/UniXNU/UniXNU.inf
+  INF UniXNUPkg/Driver/UniXNUDxe/UniXNUDxe.inf
+  INF UniXNUPkg/Driver/UniXNURamDiskDxe/UniXNURamDiskDxe.inf
+  INF DarwinBootPkg/Driver/DarwinBoot.inf
+!endif
 
   # RAM Manager
   INF SiliciumPkg/Drivers/RamManagerDxe/RamManagerDxe.inf

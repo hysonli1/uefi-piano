@@ -11,3 +11,6 @@ Mu-*.*
 *:Zone.Identifier
 .DS_Store
 .dsh-meow/
+LocalBinaries/
+out/
+.edk2-conf/

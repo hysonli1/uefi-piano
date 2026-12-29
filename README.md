@@ -16,8 +16,8 @@ UEFI firmware repository for the **Xiaomi Pad 8 Pro** (codename `piano`), built 
 
 ## Upstream baseline
 
-- Remote: `upstream` → `https://github.com/Project-Silicium/Mu-Silicium.git` (no `origin` remote; the local
-  `main` branch does not track any remote branch, to avoid accidental pushes upstream).
+- Remotes: `origin` → `git@github.com:hysonli1/uefi-piano.git` (public fork), `upstream` →
+  `https://github.com/Project-Silicium/Mu-Silicium.git` (preserved for upstream sync).
 - Baseline commit: `afbb34fc538b63ded6b767e644f800c55313e854` (upstream `main` at clone time).
 
 ## Repository status
@@ -35,16 +35,15 @@ UEFI firmware repository for the **Xiaomi Pad 8 Pro** (codename `piano`), built 
   - `Library/ConfigurationMapLib/` — the piano native UEFI DT configuration map.
   - `Resources/Configs/piano.toml` — `[uefi_fd] base = 0xA7100000`, `size = 0x300000`;
     `[boot_image] header_version = 4`; no DTB appended.
-- **`QCOM_DXE` defaults to `FALSE`**: this builds a generic EDK2 Mu-Silicium firmware without
-  the proprietary Qualcomm DXE blobs (bring-up path). Set it to `TRUE` after extracting the
-  device drivers (below).
+- **`QCOM_DXE` defaults to `FALSE`** in `piano.dsc` (overridable via `-D QCOM_DXE=TRUE`).
+  Native macOS `CLANGPDB` RELEASE builds succeed in both `QCOM_DXE=FALSE` and `QCOM_DXE=TRUE`
+  modes, producing a 3 MiB `SILICIUM_UEFI.fd` and header-v4 `Mu-piano-fastboot.img` under `out/`.
+- **Public-repo isolation**: extracted proprietary Qualcomm DXEs live under gitignored
+  `LocalBinaries/Binaries/piano/` (never inside the `Binaries` submodule or tracked git history).
 - **Not yet present** (next platform work): piano-specific display/touch/audio/USB DXE glue,
   `AndroidBoot`, `ScaledFbDxe`, `DeviceBootManagerLib`, custom `PlatformSecLib`/`KeypadDeviceLib`
-  sources, and ACPI tables. Until then the package is a buildable board skeleton rather than a
-  full-featured tablet firmware.
-- The currently pinned `Binaries` submodule does **not** contain a `piano/` directory. The
-  Qualcomm DXE images required for `QCOM_DXE = TRUE` must be extracted from the device's
-  `uefi.elf` into `Binaries/piano/`.
+  sources (generic `KeypadDeviceDxe`/`KeypadDxe` are commented out in `piano.fdf` pending a board
+  `KeypadDeviceLib`), and ACPI tables.
 - Submodules initialized with `--depth 1` at the commits recorded by the baseline:
 
   | Submodule | URL | Commit |
@@ -64,33 +63,37 @@ piano `OS4.0.5.0.XPYCNXM` device tree and target the driver set inside the devic
 
 `/Users/lihaisong/Desktop/data/miui/piano_images_OS4.0.5.0.XPYCNXM_17.0/images/uefi.elf`
 
-1. Install the extraction dependency `uefi_firmware` (Python package) in the build environment.
-2. From the `uefi-piano` repository root, run the extractor (it lives in the read-only reference
-   checkout `refs/tablets/piano-uefi/tools/extract-qcom-dxe.py`):
+All three tools use **pure Python 3 stdlib** (zero pip dependencies) and keep the `Binaries` and
+`Mu_Basecore` submodules completely clean:
+
+1. Extract stock DXEs and raw files into gitignored `LocalBinaries/Binaries/piano/` (verifies all
+   51 `APRIORI.inc`/`DXE.inc` driver references):
 
    ```sh
-   python3 ../refs/tablets/piano-uefi/tools/extract-qcom-dxe.py \
+   python3 tools/extract-qcom-dxe.py \
      /Users/lihaisong/Desktop/data/miui/piano_images_OS4.0.5.0.XPYCNXM_17.0/images/uefi.elf \
-     Binaries/piano
+     --verify-includes
    ```
 
-   This creates `Binaries/piano/QcomPkg/Drivers/<Name>/<Name>.{efi,depex,inf}`,
-   `Binaries/piano/RawFiles/`, and the generated `Binaries/piano/RAW.inc` manifest. Keep the
-   destination named `piano` — the include files refer to `Binaries/piano/...`.
-3. Enable the extracted drivers in `Platforms/Xiaomi/pianoPkg/piano.dsc`:
+2. Apply the verified SM8750/piano patches (`TzDxeLA`, `ClockDxe`, `UFSDxe` + `dodge` ports):
 
-   ```ini
-   [Defines]
-     DEFINE QCOM_DXE = TRUE
+   ```sh
+   python3 tools/patch-qcom-dxe.py
    ```
 
-4. Rebuild (`python3 build_uefi.py -d piano -r RELEASE`; see [Building.md](Building.md) for the
-   full toolchain setup). With `QCOM_DXE = TRUE` the FDF pulls in the extracted
-   `Binaries/piano/QcomPkg/Drivers/...` and raw files; with `FALSE` those entries are skipped
-   and the generic stack is built.
+3. Build standalone on macOS/Linux with `CLANGPDB` (zero `stuart`/`mono`/`nasm`):
 
-Note: the `Binaries` submodule is a git submodule; any generated `Binaries/piano/` content is
-untracked local material until the maintainers decide how to vendor the extracted blobs.
+   ```sh
+   python3 tools/build-piano-uefi.py --target RELEASE --qcom-dxe
+   # Output: out/SILICIUM_UEFI.fd (3,145,728 bytes) and out/Mu-piano-fastboot.img (header v4)
+   ```
+
+Pass `--no-qcom-dxe` for a generic bring-up build without proprietary DXEs, or `--unixnu ../UniXNU`
+to enable `UNIXNU=1` (`UniXNUPkg` + `DarwinBootPkg`). `Mu_Basecore` patches are applied temporarily
+and always reverted in `finally`.
+
+Note: `LocalBinaries/`, `out/`, and `.edk2-conf/` are gitignored; **never** commit extracted
+Qualcomm DXEs or firmware images to the public repository.
 
 ## Roadmap
 
