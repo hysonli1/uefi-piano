@@ -1,0 +1,21 @@
+#
+# Mu-Silicium build config for piano (Xiaomi Pad 8 Pro, SM8750 / Sun v2).
+#
+# The FD layout matches Platforms/Xiaomi/pianoPkg (piano.dsc / piano.fdf):
+#   FD base 0xA7100000, size 0x300000 -> "UEFI_FD" window of the piano memory map.
+# The boot image uses Android boot header v4; no DTB is appended (the platform
+# supplies its own device tree description / ADT).
+#
+[boot_shim]
+requires_kernel_header = true
+
+[uefi_fd]
+base = 0xA7100000
+size = 0x300000
+
+[boot_image_kernel]
+kernel_compression = "none"
+append_dtb         = false
+
+[boot_image]
+header_version = 4

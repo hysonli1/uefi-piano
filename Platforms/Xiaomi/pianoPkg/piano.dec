@@ -1,0 +1,9 @@
+##
+# pianoPkg package declarations - Xiaomi Pad 8 Pro (piano, SM8750 / Sun v2).
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+[Defines]
+  DEC_SPECIFICATION = 0x00010005
+  PACKAGE_NAME      = pianoPkg
+  PACKAGE_GUID      = B8B1C7F2-3A54-4E0B-9F77-0A6C2E5D91A4
+  PACKAGE_VERSION   = 0.1
